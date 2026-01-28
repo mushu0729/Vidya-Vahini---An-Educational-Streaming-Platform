@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="px-6 py-8 space-y-8 max-w-3xl mx-auto">
+
+  <!-- Page Title -->
+  <h3 class="text-2xl font-bold mb-6 flex items-center gap-2 opacity-0 animate-slideIn">
+    🎯 <span class="bg-gradient-to-r from-cyan-400 to-blue-600 bg-clip-text text-transparent">{{ lecture.title }} – {{ difficulty }} Quiz</span>
+  </h3>
+
+  <!-- Quiz Container -->
+  <div id="quizContainer">
+    <button id="startBtn" class="bg-green-500 text-white px-6 py-3 rounded-xl hover:bg-green-600 transition">
+      Start Quiz
+    </button>
+  </div>
+
+</div>
+
+<script>
+const questions = [
+  {% for q in questions %}
+  {
+    id: {{ q.id }},
+    question: `{{ q.question }}`,
+    options: [
+      { label: 'A', text: `{{ q.opt_a }}` },
+      { label: 'B', text: `{{ q.opt_b }}` },
+      { label: 'C', text: `{{ q.opt_c }}` },
+      { label: 'D', text: `{{ q.opt_d }}` }
+    ]
+  },
+  {% endfor %}
+];
+
+let currentQuestion = 0;
+let userAnswers = [];
+const viewTime = 20000;   // 20s option reveal
+const answerTime = 30000; // 30s answer period
+
+const quizContainer = document.getElementById("quizContainer");
+const startBtn = document.getElementById("startBtn");
+
+startBtn.addEventListener("click", () => {
+  startBtn.style.display = "none";
+  showQuestion();
+});
+
+function showQuestion() {
+  if (currentQuestion >= questions.length) {
+    submitQuiz();
+    return;
+  }
+
+  const q = questions[currentQuestion];
+
+  quizContainer.innerHTML = `
+    <div class="bg-gray-900/30 border border-gray-800 rounded-2xl shadow-lg p-6 flex flex-col justify-between space-y-4">
+      <!-- Progress Bar -->
+      <div class="w-full bg-gray-700 rounded-full h-2 overflow-hidden mb-3">
+        <div id="progressBar" class="h-2 bg-cyan-400 w-0 transition-all"></div>
+      </div>
+      <h5 class="text-white font-semibold text-lg">${currentQuestion + 1}. ${q.question}</h5>
+      <ul id="optionsList" class="space-y-2"></ul>
+      <p id="timer" class="text-gray-400"></p>
+    </div>
+  `;
+
+  const optionsList = document.getElementById("optionsList");
+  const progressBar = document.getElementById("progressBar");
+
+  q.options.forEach(opt => {
+    const li = document.createElement("li");
+    li.innerHTML = `
+      <label class="flex items-center gap-2 cursor-pointer text-gray-300">
+        <input type="radio" name="q${q.id}" value="${opt.label}" disabled class="form-radio h-5 w-5 text-blue-400">
+        <span>${opt.label}. ${opt.text}</span>
+      </label>`;
+    li.style.display = "none";
+    optionsList.appendChild(li);
+  });
+
+  // Reveal options one by one over 20s
+  let optionIndex = 0;
+  const optionRevealInterval = viewTime / q.options.length;
+  const revealInterval = setInterval(() => {
+    optionsList.children[optionIndex].style.display = "block";
+    optionIndex++;
+    if (optionIndex >= optionsList.children.length) {
+      clearInterval(revealInterval);
+      startAnswerTime(q);
+    }
+  }, optionRevealInterval);
+
+  // Progress bar animation for viewing period
+  let viewElapsed = 0;
+  const viewStep = 100; // update every 100ms
+  const viewInterval = setInterval(() => {
+    viewElapsed += viewStep;
+    const percent = Math.min((viewElapsed / viewTime) * 100, 100);
+    progressBar.style.width = percent + '%';
+    if (viewElapsed >= viewTime) clearInterval(viewInterval);
+  }, viewStep);
+
+  // Countdown during viewing period
+  let viewTimeLeft = viewTime / 1000;
+  const timerEl = document.getElementById("timer");
+  const viewTimer = setInterval(() => {
+    timerEl.textContent = `Viewing question: ${viewTimeLeft}s`;
+    viewTimeLeft--;
+    if (viewTimeLeft < 0) clearInterval(viewTimer);
+  }, 1000);
+}
+
+function startAnswerTime(q) {
+  const radios = document.querySelectorAll(`input[name="q${q.id}"]`);
+  radios.forEach(r => r.disabled = false);
+
+  let answerTimeLeft = answerTime / 1000;
+  const timerEl = document.getElementById("timer");
+  timerEl.textContent = `Answer time: ${answerTimeLeft}s`;
+
+  const progressBar = document.getElementById("progressBar");
+  // Progress bar fills from 0 to 100% over answerTime
+  let answerElapsed = 0;
+  const step = 100; // every 100ms
+  const answerInterval = setInterval(() => {
+    answerElapsed += step;
+    const percent = Math.min((answerElapsed / answerTime) * 100, 100);
+    progressBar.style.width = percent + '%';
+    if (answerElapsed >= answerTime) clearInterval(answerInterval);
+  }, step);
+
+  const answerTimer = setInterval(() => {
+    answerTimeLeft--;
+    timerEl.textContent = `Answer time: ${answerTimeLeft}s`;
+    if (answerTimeLeft < 0) {
+      clearInterval(answerTimer);
+      recordAnswer();
+    }
+  }, 1000);
+}
+
+function recordAnswer() {
+  const q = questions[currentQuestion];
+  const selected = document.querySelector(`input[name="q${q.id}"]:checked`);
+  const ans = selected ? selected.value : null;
+  userAnswers.push({ q_id: q.id, ans });
+  currentQuestion++;
+  showQuestion();
+}
+
+async function submitQuiz() {
+  const payload = {
+    video_id: {{ lecture.id }},
+    answers: userAnswers,
+    total_time: questions.length * (viewTime + answerTime) / 1000
+  };
+
+  const res = await fetch("/submit_quiz", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  });
+
+  const data = await res.json();
+  alert(`✅ Score: ${data.score} | Accuracy: ${data.accuracy}%`);
+  window.location.href = "/quiz/{{ lecture.id }}?difficulty={{ difficulty }}";
+}
+</script>
+
+<!-- Animations -->
+<style>
+  @keyframes slideIn {
+    0% { transform: translateY(20px); opacity: 0; }
+    100% { transform: translateY(0); opacity: 1; }
+  }
+  .animate-slideIn { animation: slideIn 0.6s forwards; }
+</style>
+
+{% endblock %}

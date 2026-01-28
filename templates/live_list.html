@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="px-6 py-8">
+
+  <!-- Live Now Section -->
+  <h4 class="text-2xl font-bold mb-6 flex items-center gap-2">
+    🔴 <span class="bg-gradient-to-r from-red-400 to-pink-500 bg-clip-text text-transparent">Live Now</span>
+  </h4>
+
+  {% if live_streams %}
+  <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+    {% for s in live_streams %}
+      <div class="bg-gray-900/40 border border-gray-800 rounded-xl shadow-lg hover:shadow-red-500/30 overflow-hidden transition group">
+        
+        <!-- Thumbnail -->
+        <a href="{{ url_for('watch_live', stream_id=s.id) }}">
+          <div class="aspect-video overflow-hidden">
+            <img src="{{ url_for('static', filename=s.thumbnail) if s.thumbnail else url_for('static', filename='default_live.jpg') }}"
+                 alt="{{ s.title }}"
+                 class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+            <!-- Live badge -->
+            <span class="absolute top-2 left-2 bg-red-500 text-white text-xs font-bold px-2 py-0.5 rounded-full">
+              LIVE
+            </span>
+          </div>
+        </a>
+
+        <!-- Video Info -->
+        <div class="p-3">
+          <a href="{{ url_for('watch_live', stream_id=s.id) }}">
+            <h6 class="font-semibold text-sm text-white truncate group-hover:text-red-400 transition">
+              {{ s.title }}
+            </h6>
+          </a>
+          <div class="flex items-center mt-2">
+            <img src="{{ s.profile_pic }}"
+                 class="rounded-full me-2"
+                 style="width:28px; height:28px; object-fit:cover;"
+                 alt="{{ s.user_name }}">
+            <a href="{{ url_for('profile', user_id=s.user_id) }}" class="text-xs text-gray-400 truncate hover:text-red-400 transition">
+              {{ s.user_name }}
+            </a>
+          </div>
+        </div>
+
+      </div>
+    {% endfor %}
+  </div>
+  {% else %}
+    <p class="text-gray-500 mt-4">No live streams at the moment.</p>
+  {% endif %}
+
+</div>
+{% endblock %}

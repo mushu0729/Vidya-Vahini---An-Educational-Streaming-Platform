@@ -1,0 +1,205 @@
+{% extends "base.html" %}
+{% block content %}
+
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-p+1u2k5/..." crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+<div class="px-6 py-8 max-w-7xl mx-auto grid lg:grid-cols-3 gap-8">
+
+  <!-- LEFT: Video + Details -->
+  <div class="lg:col-span-2 space-y-6">
+
+    <!-- Video Player -->
+    <div class="relative w-full rounded-xl shadow-[0_0_20px_rgba(0,255,255,0.2)]" >
+      <video id="videoPlayer" class="absolute top-0 left-0 w-full h-full video-js vjs-big-play-centered vjs-fluid rounded-xl"
+             controls preload="auto" data-setup='{}'></video>
+    </div>
+
+    <!-- Title & Views -->
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+      <h2 class="text-2xl font-bold text-white truncate">{{ video.title }}</h2>
+      <!-- Like/Dislike -->
+<div class="flex gap-4">
+  <!-- Like -->
+  <button id="like-btn" onclick="react('{{ video.id }}','like')" class="flex items-center gap-1 text-gray-300 hover:text-cyan-400 transition">
+    <i id="like-icon" class="fa-regular fa-thumbs-up text-2xl"></i>
+    <span id="like-count" class="text-sm">{{ likes }}</span>
+  </button>
+
+  <!-- Dislike -->
+  <button id="dislike-btn" onclick="react('{{ video.id }}','dislike')" class="flex items-center gap-1 text-gray-300 hover:text-red-500 transition">
+    <i id="dislike-icon" class="fa-regular fa-thumbs-down text-2xl"></i>
+    <span id="dislike-count" class="text-sm">{{ dislikes }}</span>
+  </button>
+</div>
+
+    </div>
+<div class="flex gap-4 text-gray-400 text-sm">
+        <span><i class="fa fa-eye me-1"></i>{{ views }} views</span>
+        <span><i class="fa fa-calendar me-1"></i>{{ video.created_at.strftime('%b %d, %Y') }}</span>
+      </div>
+    
+
+    <!-- Description -->
+    <div class="p-4 rounded-xl bg-gray-900/50 border border-cyan-500/40 shadow-sm">
+      <h3 class="font-semibold text-white mb-2">📝 Description</h3>
+      <p class="text-gray-300">{{ video.description }}</p>
+    </div>
+
+    <!-- Comments -->
+    <div class="space-y-4">
+      <h3 class="font-semibold text-white">💬 Comments</h3>
+      <form method="POST" action="{{ url_for('video_comment', video_id=video.id) }}" class="flex flex-col gap-2">
+        <textarea name="comment" rows="2" class="p-2 rounded-lg bg-gray-900/50 text-white border border-gray-700 focus:outline-none"
+                  placeholder="Add a comment..." required></textarea>
+        <button type="submit" class="px-4 py-2 bg-cyan-500 text-black font-semibold rounded-lg hover:bg-cyan-400 transition">
+          Post Comment
+        </button>
+      </form>
+
+      {% if comments %}
+        {% for c in comments %}
+        <div class="flex gap-3 p-3 bg-gray-900/40 rounded-xl hover:shadow-cyan-500/20 transition">
+          <img src="{{ c.profile_pic or url_for('static', filename='default.png') }}" 
+               class="w-10 h-10 rounded-full object-cover">
+          <div>
+            <div class="flex justify-between items-center">
+              <span class="text-white font-semibold">{{ c.name }}</span>
+              <span class="text-gray-400 text-xs">{{ c.created_at.strftime("%b %d, %Y %H:%M") }}</span>
+            </div>
+            <p class="text-gray-300 mt-1">{{ c.comment }}</p>
+          </div>
+        </div>
+        {% endfor %}
+      {% else %}
+        <p class="text-gray-500">No comments yet. Be the first!</p>
+      {% endif %}
+    </div>
+
+  </div>
+
+  <!-- RIGHT: Sidebar -->
+  <div class="space-y-6">
+
+    <!-- Uploader Card -->
+    <div class="p-4 rounded-xl bg-gray-900/50 border border-cyan-500/40 shadow-lg">
+      <a href="{{ session['user_id'] == video.user_id and url_for('studio_dashboard') or url_for('profile', id=video.user_id) }}"
+         class="block mb-4 px-4 py-2 bg-gray-800/40 rounded-xl text-center font-semibold text-white hover:bg-cyan-500/30 transition">
+         <i class="fa fa-arrow-left me-2"></i> Back
+      </a>
+      <div class="flex items-center gap-3">
+        <img src="{{ video.user_pic or url_for('static', filename='default.png') }}" class="w-12 h-12 rounded-full object-cover">
+        <div>
+          <p class="text-white font-semibold">{{ video.user_name }}</p>
+          <span class="text-gray-400 text-sm">Joined {{ video.user_joined.strftime("%b %d, %Y") if video.user_joined else "N/A" }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- More from Uploader -->
+    <div class="p-4 rounded-xl bg-gray-900/50 border border-cyan-500/40 shadow-lg">
+      <h4 class="text-white font-semibold mb-3">🎥 More from {{ video.user_name }}</h4>
+      <div class="space-y-3">
+        {% for v in same_uploader_videos %}
+        <a href="{{ url_for('watch_video', video_id=v.id) }}" class="flex gap-3 items-center hover:shadow-cyan-500/20 transition rounded-xl overflow-hidden">
+          <div class="w-24 aspect-video rounded-xl overflow-hidden">
+            <img src="{{ url_for('static', filename=v.thumbnail) if v.thumbnail else url_for('static', filename='default-thumbnail.jpg') }}"
+                 class="w-full h-full object-cover">
+          </div>
+          <div>
+            <p class="text-white font-semibold text-sm truncate">{{ v.title }}</p>
+            <p class="text-gray-400 text-xs">{{ v.views }} views</p>
+          </div>
+        </a>
+        {% else %}
+          <p class="text-gray-500">No other uploads yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Recommended Videos -->
+    <div class="p-4 rounded-xl bg-gray-900/50 border border-cyan-500/40 shadow-lg">
+      <h4 class="text-white font-semibold mb-3">🔥 Recommended</h4>
+      <div class="space-y-3">
+        {% for v in popular_videos %}
+        <a href="{{ url_for('watch_video', video_id=v.id) }}" class="flex gap-3 items-center hover:shadow-cyan-500/20 transition rounded-xl overflow-hidden">
+          <div class="w-24 aspect-video rounded-xl overflow-hidden">
+            <img src="{{ url_for('static', filename=v.thumbnail) if v.thumbnail else url_for('static', filename='default-thumbnail.jpg') }}"
+                 class="w-full h-full object-cover">
+          </div>
+          <div>
+            <p class="text-white font-semibold text-sm truncate">{{ v.title }}</p>
+            <p class="text-gray-400 text-xs">{{ v.user_name }} • {{ v.views }} views</p>
+          </div>
+        </a>
+        {% else %}
+          <p class="text-gray-500">No recommendations yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Video.js -->
+<link href="https://vjs.zencdn.net/7.20.3/video-js.css" rel="stylesheet" />
+<script src="https://vjs.zencdn.net/7.20.3/video.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/videojs-contrib-quality-levels/2.1.0/videojs-contrib-quality-levels.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/videojs-hls-quality-selector@1.1.4/dist/videojs-hls-quality-selector.min.js"></script>
+
+<script>
+var player = videojs('videoPlayer', {
+  fluid: true,
+  controlBar: { volumePanel: { inline: false } }
+});
+
+{% if video.hls_master %}
+player.src({ src: "{{ url_for('static', filename=video.hls_master) }}", type: "application/x-mpegURL" });
+{% else %}
+player.src({ src: "{{ url_for('static', filename='uploads/videos/' ~ (video.video_380p or video.video_360p or video.video_path)) }}", type: "video/mp4" });
+{% endif %}
+
+player.hlsQualitySelector({ displayCurrentQuality: true });
+if (!player.controlBar.getChild('PlaybackRateMenuButton')) {
+  player.controlBar.addChild('PlaybackRateMenuButton', {}, 10);
+}
+player.playbackRates([0.25,0.5,1,1.25,1.5,2]);
+
+function react(videoId, reaction){
+  fetch(`/video/${videoId}/react`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ reaction: reaction })
+  })
+  .then(res => res.json())
+  .then(data => {
+    if(data.status==="success"){
+      // Update counts
+      document.getElementById("like-count").textContent = data.likes;
+      document.getElementById("dislike-count").textContent = data.dislikes;
+
+      // Update icons (filled or regular)
+      const likeIcon = document.getElementById("like-icon");
+      const dislikeIcon = document.getElementById("dislike-icon");
+
+      if(data.user_reaction === "like"){
+        likeIcon.classList.replace("fa-regular","fa-solid"); // filled like
+        dislikeIcon.classList.replace("fa-solid","fa-regular"); // unfill dislike
+      } else if(data.user_reaction === "dislike"){
+        dislikeIcon.classList.replace("fa-regular","fa-solid"); // filled dislike
+        likeIcon.classList.replace("fa-solid","fa-regular"); // unfill like
+      } else {
+        // No reaction
+        likeIcon.classList.replace("fa-solid","fa-regular");
+        dislikeIcon.classList.replace("fa-solid","fa-regular");
+      }
+
+    } else {
+      alert(data.message);
+    }
+  });
+}
+</script>
+
+{% endblock %}

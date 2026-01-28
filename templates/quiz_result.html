@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="px-6 py-8 space-y-12">
+
+  <!-- Page Title -->
+  <h4 class="text-2xl font-bold mb-6 flex items-center gap-2 opacity-0 animate-slideIn">
+    🏆 <span class="bg-gradient-to-r from-cyan-400 to-blue-600 bg-clip-text text-transparent">Quiz Result</span>
+  </h4>
+
+  <!-- User Score Card -->
+  <div class="group bg-gray-900/30 border border-gray-800 rounded-2xl shadow-lg p-6 flex flex-col justify-between animate-float">
+    <p class="text-white text-lg font-semibold">🎯 Score: <span class="text-cyan-400">{{ result.score }}</span></p>
+    <p class="text-white text-lg font-semibold">✅ Accuracy: <span class="text-green-400">{{ result.accuracy }}%</span></p>
+    <p class="text-white text-lg font-semibold">⏱️ Time Taken: <span class="text-gray-400">{{ result.time_taken }} s</span></p>
+  </div>
+
+  <!-- Leaderboard -->
+  <h5 class="text-xl font-semibold text-white mt-6 mb-4 opacity-0 animate-slideIn">Leaderboard</h5>
+  {% if leaderboard %}
+  <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+    {% for l in leaderboard %}
+      <div class="group bg-gray-900/30 border border-gray-800 rounded-2xl shadow-lg p-5 flex flex-col justify-between hover:shadow-[0_0_25px_rgba(0,200,255,0.5)] hover:-translate-y-2 hover:scale-[1.02] animate-float transition">
+        <p class="text-white font-semibold mb-2">Rank #{{ loop.index }}</p>
+        <p class="text-gray-300 mb-1">👤 {{ l.name }}</p>
+        <p class="text-cyan-400 mb-1">Score: {{ l.score }}</p>
+        <p class="text-gray-500">⏱️ {{ l.time_taken }} s</p>
+      </div>
+    {% endfor %}
+  </div>
+  {% if can_reattempt %}
+<div class="text-center mt-6">
+  <a href="{{ url_for('quiz_page', video_id=lecture.id, reattempt=1) }}"
+     class="px-6 py-2 bg-gradient-to-r from-yellow-400 to-orange-500 text-black font-bold rounded-lg hover:scale-105 transition">
+     🔁 Reattempt Quiz (Costs 20 Coins)
+  </a>
+</div>
+{% endif %}
+
+  {% else %}
+    <p class="text-gray-500 text-center mt-10">No leaderboard data yet.</p>
+  {% endif %}
+
+</div>
+
+<!-- Animations -->
+<style>
+  @keyframes slideIn {
+    0% { transform: translateY(20px); opacity: 0; }
+    100% { transform: translateY(0); opacity: 1; }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-4px); }
+  }
+  .animate-slideIn { animation: slideIn 0.6s forwards; }
+  .animate-float { animation: float 3s ease-in-out infinite; }
+</style>
+
+{% endblock %}

@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="px-6 py-8 space-y-12">
+
+  <!-- Recommended Section -->
+  <h4 class="text-2xl font-bold mb-6 flex items-center gap-2 opacity-0 animate-slideIn">
+    🔥 <span class="bg-gradient-to-r from-cyan-400 to-blue-600 bg-clip-text text-transparent">Recommended for You</span>
+  </h4>
+
+  {% if recommended_videos %}
+  <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+    {% for v in recommended_videos %}
+      <div class="relative group bg-gray-900/30 border border-gray-800 rounded-2xl shadow-lg overflow-hidden transition hover:shadow-[0_0_25px_rgba(0,200,255,0.5)] hover:-translate-y-2 hover:scale-[1.02] animate-float">
+        <a href="{{ url_for('watch_video', video_id=v.id) }}">
+          <!-- Thumbnail with glow overlay -->
+          <div class="aspect-video relative overflow-hidden">
+            <img src="{{ url_for('static', filename=v.thumbnail) if v.thumbnail else url_for('static', filename='default-thumbnail.jpg') }}"
+                 alt="{{ v.title }}"
+                 class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105">
+            <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+          </div>
+          <!-- Video Info -->
+          <div class="p-4">
+            <h6 class="font-semibold text-sm text-white truncate group-hover:bg-clip-text group-hover:text-transparent group-hover:bg-gradient-to-r group-hover:from-cyan-400 group-hover:to-blue-500 transition-all">
+              {{ v.title }}
+            </h6>
+            <p class="text-xs text-gray-400 mt-1 flex items-center gap-1">
+              <i class="ri-user-3-line text-gray-400"></i> {{ v.user_name }} •
+              <i class="ri-eye-line text-gray-400"></i> {{ v.views }}
+            </p>
+          </div>
+        </a>
+      </div>
+    {% endfor %}
+  </div>
+  {% else %}
+    <p class="text-gray-500">No recommended videos yet.</p>
+  {% endif %}
+
+  <!-- Latest Uploads -->
+  <h4 class="text-2xl font-bold mb-6 flex items-center gap-2 opacity-0 animate-slideIn delay-100">
+    🆕 <span class="bg-gradient-to-r from-green-400 to-emerald-500 bg-clip-text text-transparent">Latest Uploads</span>
+  </h4>
+
+  {% if latest_videos %}
+  <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+    {% for v in latest_videos %}
+      <div class="relative group bg-gray-900/30 border border-gray-800 rounded-2xl shadow-lg overflow-hidden transition hover:shadow-[0_0_25px_rgba(0,255,150,0.5)] hover:-translate-y-2 hover:scale-[1.02] animate-float">
+        <a href="{{ url_for('watch_video', video_id=v.id) }}">
+          <div class="aspect-video relative overflow-hidden">
+            <img src="{{ url_for('static', filename=v.thumbnail) if v.thumbnail else url_for('static', filename='default-thumbnail.jpg') }}"
+                 alt="{{ v.title }}"
+                 class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105">
+            <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+          </div>
+        </a>
+        <div class="p-4">
+          <h6 class="font-semibold text-sm text-white truncate group-hover:bg-clip-text group-hover:text-transparent group-hover:bg-gradient-to-r group-hover:from-green-400 group-hover:to-emerald-500 transition-all">
+            {{ v.title }}
+          </h6>
+          <p class="text-xs text-gray-400 mt-1 flex items-center gap-1">
+            <i class="ri-user-3-line text-gray-400"></i> {{ v.user_name }} •
+            <i class="ri-eye-line text-gray-400"></i> {{ v.views }}
+          </p>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+  {% else %}
+    <p class="text-gray-500">No videos uploaded yet.</p>
+  {% endif %}
+
+</div>
+
+<!-- Animations -->
+<style>
+  @keyframes slideIn {
+    0% { transform: translateY(20px); opacity: 0; }
+    100% { transform: translateY(0); opacity: 1; }
+  }
+  .animate-slideIn { animation: slideIn 0.6s forwards; }
+  .animate-slideIn.delay-100 { animation-delay: 0.1s; }
+</style>
+{% endblock %}

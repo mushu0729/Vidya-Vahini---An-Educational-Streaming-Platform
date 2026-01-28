@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="max-w-7xl mx-auto py-8 px-4">
+
+  <h4 class="text-white text-xl font-bold mb-6">
+    Search results for "<span class="text-cyan-400">{{ query }}</span>"
+  </h4>
+
+  <!-- Users -->
+  {% if users %}
+    <h5 class="text-white font-semibold mb-3">👤 Users</h5>
+    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 mb-6">
+      {% for u in users %}
+        <a href="{{ url_for('profile', id=u.id) }}" class="bg-gray-900/50 hover:bg-gray-900/70 rounded-2xl shadow p-4 flex items-center gap-3 transition">
+          <img src="{{ u.profile_pic or url_for('static', filename='default.png') }}" 
+               class="w-12 h-12 rounded-full object-cover border border-gray-700">
+          <div>
+            <h6 class="text-white font-semibold">{{ u.name }}</h6>
+            <p class="text-gray-400 text-sm truncate">{{ u.email }}</p>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <!-- Videos -->
+  {% if videos %}
+    <h5 class="text-white font-semibold mb-3">🎥 Videos</h5>
+    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 mb-6">
+      {% for v in videos %}
+        <div class="bg-gray-900/50 hover:bg-gray-900/70 rounded-2xl shadow-lg overflow-hidden transition">
+          <video class="w-full object-cover h-40" controls>
+            <source src="{{ url_for('static', filename='uploads/videos/' ~ v.video_path) }}" type="video/mp4">
+          </video>
+          <div class="p-4">
+            <h6 class="text-white font-semibold text-base truncate mb-1">{{ v.title }}</h6>
+            <p class="text-gray-400 text-xs mb-2">{{ v.uploader }} • {{ v.duration }}</p>
+            <p class="text-gray-400 text-sm truncate mb-3">{{ v.description }}</p>
+            <a href="{{ url_for('watch_video', video_id=v.id) }}" 
+               class="inline-block px-3 py-1 bg-cyan-600 hover:bg-cyan-700 text-white text-xs rounded-lg transition">Watch</a>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <!-- Notes -->
+  {% if notes %}
+    <h5 class="text-white font-semibold mb-3">📓 Notes</h5>
+    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 mb-6">
+      {% for n in notes %}
+        <div class="bg-gray-900/50 hover:bg-gray-900/70 rounded-2xl shadow-lg p-4 transition group">
+          <h6 class="text-white font-semibold text-base truncate mb-1 group-hover:text-cyan-400">{{ n.title or n.filename }}</h6>
+          <p class="text-gray-400 text-xs mb-1 flex items-center gap-1">
+            <i class="ri-user-3-line"></i> {{ n.uploader }}
+          </p>
+          {% if n.description %}
+            <p class="text-gray-400 text-xs mb-2 truncate" title="{{ n.description }}">{{ n.description }}</p>
+          {% endif %}
+          <p class="text-gray-500 text-xs mb-3">📅 {{ n.uploaded_at.strftime('%b %d, %Y') }}</p>
+          <div class="flex gap-2">
+            <a href="{{ url_for('static', filename='uploads/notes/' ~ n.filename) }}" target="_blank" 
+               class="flex-1 px-3 py-1 bg-cyan-600 hover:bg-cyan-700 text-white text-xs rounded-lg text-center transition">View</a>
+            <a href="{{ url_for('static', filename='uploads/notes/' ~ n.filename) }}" download
+               class="flex-1 px-3 py-1 bg-gray-700 hover:bg-gray-600 text-white text-xs rounded-lg text-center transition">Download</a>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <!-- Comments -->
+  {% if comments %}
+    <h5 class="text-white font-semibold mb-3">💬 Comments</h5>
+    <div class="space-y-3 mb-6">
+      {% for c in comments %}
+        <a href="{{ url_for('watch_video', video_id=c.video_id) }}" class="bg-gray-900/50 hover:bg-gray-900/70 rounded-2xl shadow p-3 flex items-center gap-3 transition">
+          <img src="{{ c.profile_pic or url_for('static', filename='default.png') }}" 
+               class="w-10 h-10 rounded-full object-cover border border-gray-700">
+          <div>
+            <h6 class="text-white font-semibold text-sm">{{ c.commenter }}</h6>
+            <p class="text-gray-400 text-xs truncate">"{{ c.comment }}"</p>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  {% if not users and not videos and not notes and not comments %}
+    <p class="text-gray-400 mt-3">No results found.</p>
+  {% endif %}
+
+</div>
+{% endblock %}

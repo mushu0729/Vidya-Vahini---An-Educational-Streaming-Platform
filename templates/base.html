@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vidya Vahini</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+
+  <!-- Floating shapes animation -->
+  <style>
+    @keyframes float1 { 0%,100% { transform: translateY(0px); } 50% { transform: translateY(-20px) rotate(10deg); } }
+    @keyframes float2 { 0%,100% { transform: translateY(0px); } 50% { transform: translateY(-15px) rotate(-10deg); } }
+    @keyframes float3 { 0%,100% { transform: translateY(0px); } 50% { transform: translateY(-25px) rotate(15deg); } }
+    .animate-float1 { animation: float1 6s ease-in-out infinite; }
+    .animate-float2 { animation: float2 8s ease-in-out infinite; }
+    .animate-float3 { animation: float3 10s ease-in-out infinite; }
+  </style>
+  <!-- Remix Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/remixicon/fonts/remixicon.css" rel="stylesheet">
+  
+</head>
+<body class="bg-gradient-to-br from-gray-900 via-black to-gray-800 text-white font-sans">
+  <div class="absolute inset-0 -z-10">
+      <!-- Floating Neon Shapes -->
+      <div class="absolute w-72 h-72 bg-gradient-to-tr from-cyan-500 to-purple-600 rounded-full blur-3xl animate-float1 opacity-40"></div>
+      <div class="absolute w-48 h-48 bg-gradient-to-br from-pink-500 to-yellow-400 rounded-full blur-2xl animate-float2 opacity-30 top-20 left-64"></div>
+      <div class="absolute w-96 h-96 bg-gradient-to-bl from-blue-400 to-green-400 rounded-full blur-2xl animate-float3 opacity-20 bottom-10 right-10"></div>
+  </div>
+      <!-- Navbar -->
+  <nav class="fixed top-0 left-0 right-0 z-50 bg-black/40 backdrop-blur-lg border-b border-gray-800 px-6 py-3 flex items-center justify-between">
+    <!-- Brand -->
+    <a class="flex items-center gap-3 font-bold text-lg tracking-wide" href="{{ url_for('homepage') }}">
+      <img src="{{ url_for('static', filename='logo.png') }}" alt="Logo" class="w-11 h-11 rounded-full shadow-lg">
+      <span class="text-2xl  bg-gradient-to-r from-cyan-400 to-blue-600 bg-clip-text text-transparent drop-shadow-[0_0_12px_rgba(0,200,255,0.6)]">
+        VIDYA VAHINI
+      </span>
+
+    </a>
+    <div class="flex items-center ml-auto gap-4">
+    <a href="{{ url_for('wallet') }}" 
+      class="flex items-center gap-2 ml-auto mr-4 hover:bg-cyan-600/20 transition-all group">
+      <i class="ri-wallet-3-line text-cyan-400 text-3xl drop-shadow-[0_0_6px_rgba(0,255,255,0.7)] group-hover:text-cyan-200"></i>
+    </a>
+
+
+    <!-- Search -->
+    <form action="{{ url_for('search') }}" method="get"
+          class="flex items-center bg-gray-800/40 rounded-lg overflow-hidden ml-auto">
+      <input type="search" name="q" placeholder="Search Anything..."
+        class="px-4 py-2 bg-transparent focus:outline-none text-sm w-48 sm:w-64" required>
+      <button type="submit" class="px-3 text-cyan-400 hover:text-cyan-200">
+        <i class="ri-search-line text-1xl drop-shadow-[0_0_6px_rgba(0,255,255,0.7)]"></i>
+      </button>
+    </form>
+    </div>
+    <!-- Create -->
+    <button onclick="openModal()" 
+      class="ml-6 bg-gradient-to-r from-cyan-500 to-blue-600 px-4 py-2 rounded-xl shadow-lg shadow-cyan-500/30 hover:scale-105 transition flex items-center gap-2">
+      <i class="ri-add-circle-line drop-shadow-[0_0_8px_rgba(0,200,255,0.7)]"></i> 
+      <span class="hidden sm:inline">Create</span>
+    </button>
+  </nav>
+
+  <!-- Sidebar -->
+  <aside class="fixed top-14 left-0 h-[calc(100vh-56px)] w-16 hover:w-56 bg-black/60 backdrop-blur-lg border-r border-gray-800 transition-all overflow-hidden z-40 group">
+    <nav class="flex flex-col mt-6 space-y-2">
+      <a href="/" class="flex items-center px-4 py-3 text-gray-300 hover:bg-cyan-600/20 hover:text-cyan-400 transition">
+        <i class="ri-home-5-line text-3xl w-8 text-center drop-shadow-[0_0_6px_rgba(0,255,255,0.6)]"></i>
+        <span class="ml-3 opacity-0 group-hover:opacity-100 transition">Home</span>
+      </a>
+      <a href="{{ url_for('live_streams_list') }}" class="flex items-center px-4 py-3 text-gray-300 hover:bg-cyan-600/20 hover:text-cyan-400 transition">
+        <i class="ri-live-line text-3xl w-8 text-center drop-shadow-[0_0_6px_rgba(0,200,255,0.6)]"></i>
+        <span class="ml-3 opacity-0 group-hover:opacity-100 transition">Live</span>
+      </a>
+      <a href="{{ url_for('store') }}" class="flex items-center px-4 py-3 text-gray-300 hover:bg-cyan-600/20 hover:text-cyan-400 transition">
+        <i class="ri-store-2-line text-3xl w-8 text-center drop-shadow-[0_0_6px_rgba(0,255,180,0.6)]"></i>
+        <span class="ml-3 opacity-0 group-hover:opacity-100 transition">Store</span>
+      </a>
+      <a href="{{ url_for('games') }}" class="flex items-center px-4 py-3 text-gray-300 hover:bg-cyan-600/20 hover:text-cyan-400 transition">
+        <i class="ri-gamepad-line text-3xl w-8 text-center drop-shadow-[0_0_6px_rgba(200,100,255,0.6)]"></i>
+        <span class="ml-3 opacity-0 group-hover:opacity-100 transition">Games</span>
+      </a>
+      <a href="{{url_for('profile')}}" class="flex items-center px-4 py-3 text-gray-300 hover:bg-cyan-600/20 hover:text-cyan-400 transition">
+        <i class="ri-user-3-line text-3xl w-8 text-center drop-shadow-[0_0_6px_rgba(0,255,255,0.6)]"></i>
+        <span class="ml-3 opacity-0 group-hover:opacity-100 transition">Profile</span>
+      </a>
+      <a href="{{ url_for('studio_dashboard') }}" class="flex items-center px-4 py-3 text-gray-300 hover:bg-cyan-600/20 hover:text-cyan-400 transition">
+        <i class="ri-clapperboard-line text-3xl w-8 text-center drop-shadow-[0_0_6px_rgba(255,200,0,0.7)]"></i>
+        <span class="ml-3 opacity-0 group-hover:opacity-100 transition">Studio</span>
+      </a>
+    </nav>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="ml-16 transition-all pt-20 px-6">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="space-y-3">
+          {% for category, message in messages %}
+            <div class="p-4 rounded-lg shadow-lg 
+              {{ 'bg-yellow-600/30 border border-yellow-400 text-yellow-200' if category=='error' else 'bg-cyan-600/30 border border-cyan-400 text-cyan-200' }}">
+              {{ message }}
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+<!-- Modal -->
+<div id="createModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md">
+  <div class="relative bg-gradient-to-br from-gray-900 via-black to-gray-800 rounded-2xl shadow-[0_0_25px_rgba(0,200,255,0.4)] p-6 w-96 border border-cyan-500/40 animate-fadeIn">
+    
+    <!-- Glow Border Effect -->
+    <div class="absolute inset-0 rounded-2xl border-2 border-cyan-400/50 blur-[2px] animate-pulse"></div>
+
+    <!-- Header -->
+    <div class="relative flex justify-between items-center mb-5">
+      <h3 class="text-xl font-bold bg-gradient-to-r from-cyan-400 to-blue-600 bg-clip-text text-transparent drop-shadow-[0_0_10px_rgba(0,200,255,0.6)]">
+        ⚡ Create Something
+      </h3>
+      <button onclick="closeModal()" 
+        class="text-gray-400 hover:text-red-500 transition transform hover:rotate-90">
+        <i class="ri-close-line text-2xl"></i>
+      </button>
+    </div>
+
+    <!-- Options -->
+    <div class="relative space-y-4">
+      <a href="{{ url_for('upload_lecture') }}"
+        class="block px-4 py-3 rounded-xl border border-cyan-500/60 text-cyan-300 hover:bg-cyan-500/30 hover:text-white transition-all shadow-[0_0_15px_rgba(0,200,255,0.2)] hover:shadow-[0_0_20px_rgba(0,200,255,0.6)]">
+        <i class="ri-video-upload-line mr-2 text-xl"></i> Upload Lecture
+      </a>
+      <a href="{{ url_for('go_live') }}"
+        class="block px-4 py-3 rounded-xl border border-green-500/60 text-green-300 hover:bg-green-500/30 hover:text-white transition-all shadow-[0_0_15px_rgba(0,255,150,0.2)] hover:shadow-[0_0_20px_rgba(0,255,150,0.6)]">
+        <i class="ri-broadcast-line mr-2 text-xl"></i> Live Stream
+      </a>
+      <a href="{{ url_for('upload_notes') }}"
+        class="block px-4 py-3 rounded-xl border border-yellow-500/60 text-yellow-300 hover:bg-yellow-500/30 hover:text-black transition-all shadow-[0_0_15px_rgba(255,200,0,0.2)] hover:shadow-[0_0_20px_rgba(255,200,0,0.6)]">
+        <i class="ri-book-2-line mr-2 text-xl"></i> Upload Notes
+      </a>
+    </div>
+  </div>
+</div>
+
+</body>
+  <!-- Footer -->
+  <footer class="mt-12 border-t border-gray-800 bg-black/40 backdrop-blur-lg px-6 py-6">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+      <!-- Left -->
+      <div class="text-gray-400 text-sm">
+        © 2025 <span class="bg-gradient-to-r from-cyan-400 to-blue-600 bg-clip-text text-transparent font-semibold">Vidya Vahini</span>. 
+        All Rights Reserved.
+      </div>
+
+      <!-- Center Navigation -->
+      <div class="flex space-x-6 text-gray-400 text-sm">
+        <a href="#" class="hover:text-cyan-400 transition">About</a>
+        <a href="#" class="hover:text-cyan-400 transition">Privacy</a>
+        <a href="#" class="hover:text-cyan-400 transition">Terms</a>
+        <a href="#" class="hover:text-cyan-400 transition">Support</a>
+      </div>
+
+      <!-- Right Socials -->
+      <div class="flex space-x-4">
+        <a href="#" class="text-cyan-400 hover:text-cyan-200 transition">
+          <i class="ri-facebook-circle-fill text-4xl drop-shadow-[0_0_8px_rgba(0,200,255,0.6)]"></i>
+        </a>
+        <a href="#" class="text-cyan-400 hover:text-cyan-200 transition">
+          <i class="ri-twitter-x-line text-4xl drop-shadow-[0_0_8px_rgba(0,200,255,0.6)]"></i>
+        </a>
+        <a href="#" class="text-cyan-400 hover:text-cyan-200 transition">
+          <i class="ri-instagram-line text-4xl drop-shadow-[0_0_8px_rgba(255,0,150,0.6)]"></i>
+        </a>
+        <a href="#" class="text-cyan-400 hover:text-cyan-200 transition">
+          <i class="ri-youtube-fill text-4xl drop-shadow-[0_0_8px_rgba(255,50,50,0.7)]"></i>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    function openModal() {
+      document.getElementById("createModal").classList.remove("hidden");
+    }
+    function closeModal() {
+      document.getElementById("createModal").classList.add("hidden");
+    }
+  </script>
+</html>

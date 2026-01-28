@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="px-6 py-8 space-y-12">
+
+  <!-- Page Title -->
+  <h4 class="text-2xl font-bold mb-6 flex items-center gap-2 opacity-0 animate-slideIn">
+    🛍️ <span class="bg-gradient-to-r from-cyan-400 to-blue-600 bg-clip-text text-transparent">Notes Store</span>
+  </h4>
+
+  {% if all_notes %}
+  <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+    {% for n in all_notes %}
+      <div class="group bg-gray-900/30 border border-gray-800 rounded-2xl shadow-lg overflow-hidden transition hover:shadow-[0_0_25px_rgba(0,200,255,0.5)] hover:-translate-y-2 hover:scale-[1.02] animate-float p-5 flex flex-col justify-between">
+
+        <!-- File Info -->
+        <div>
+          <h6 class="font-semibold text-base text-white truncate mb-2 group-hover:text-cyan-400 transition">
+            {{ n.filename }}
+          </h6>
+          <p class="text-sm text-gray-300 mb-4">
+                {{ n.description or "No description provided." }}
+          </p>
+          <p class="text-xs text-gray-400 mb-2 flex items-center gap-1">
+            <i class="ri-user-3-line text-gray-400"></i> {{ n.user_name }}
+          </p>
+          <p class="text-xs text-gray-500">
+            📅 {{ n.uploaded_at.strftime('%b %d, %Y') }}
+          </p>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="mt-4 flex items-center gap-2">
+          
+          {% if n.price > 0 %}
+          <button onclick="purchaseNote({{ n.id }})"
+                  class="flex-1 text-center py-2 rounded-xl bg-green-600/30 text-green-400 font-semibold hover:bg-green-600/50 transition">
+                  💰 Buy {{ n.price }} Coins
+          </button>
+          {% else %}
+          <a href="{{ url_for('download_note', note_id=n.id) }}"
+            class="flex-1 text-center py-2 rounded-xl bg-green-600/30 text-green-400 font-semibold hover:bg-green-600/50 transition">
+            Download
+          </a>
+          {% endif %}
+        </div>
+
+
+      </div>
+    {% endfor %}
+  </div>
+
+  {% else %}
+    <p class="text-gray-500 text-center mt-10">No notes uploaded yet.</p>
+  {% endif %}
+</div>
+
+<!-- Animations -->
+<style>
+  @keyframes slideIn {
+    0% { transform: translateY(20px); opacity: 0; }
+    100% { transform: translateY(0); opacity: 1; }
+  }
+  .animate-slideIn { animation: slideIn 0.6s forwards; }
+</style>
+
+<script>
+function purchaseNote(noteId){
+  if(!confirm("Confirm purchase of this note?")) return;
+
+  fetch(`/purchase/${noteId}`, { method: "POST" })
+    .then(res => res.json())
+    .then(data => {
+      if(data.status === "success"){
+        alert(data.msg);
+        window.location.href = data.download_url;  // Auto-download
+      } else {
+        alert(data.msg);
+      }
+    })
+    .catch(() => alert("Server error. Please try again."));
+}
+</script>
+
+
+{% endblock %}

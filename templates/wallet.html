@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="px-6 py-10 space-y-12">
+
+  <!-- Page Title -->
+  <h4 class="text-2xl font-bold mb-6 flex items-center gap-2 opacity-0 animate-slideIn">
+    💰 <span class="bg-gradient-to-r from-cyan-400 to-blue-600 bg-clip-text text-transparent">My Wallet</span>
+  </h4>
+
+  <!-- Wallet Container -->
+  <div class="relative w-full max-w-md mx-auto bg-gradient-to-br from-gray-900 via-black to-gray-800 
+              border border-cyan-500/30 rounded-2xl shadow-[0_0_25px_rgba(0,200,255,0.3)] 
+              p-6 backdrop-blur-lg space-y-5">
+
+    <!-- Header -->
+    <div class="flex justify-between items-center">
+      <h2 class="text-xl font-bold bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">
+        Wallet Balance
+      </h2>
+      <p class="text-cyan-400 font-semibold text-lg">{{ wallet.balance }} Coins</p>
+    </div>
+
+    <hr class="border-gray-700">
+
+    <!-- Top-Up Dropdown Trigger -->
+    <button id="toggleTopup"
+            class="w-full bg-gradient-to-r from-cyan-500 to-blue-600 px-4 py-2 rounded-lg text-sm font-semibold
+                   hover:from-cyan-400 hover:to-blue-500 transition text-white">
+      Top-Up Wallet
+    </button>
+
+    <!-- Dropdown (Hidden initially) -->
+    <form id="topupForm" action="{{ url_for('wallet_topup') }}" method="POST"
+          class="hidden mt-4 bg-gray-900/40 border border-cyan-500/20 rounded-xl p-4 text-left space-y-3 shadow-inner">
+
+      <p class="text-sm text-gray-300 font-semibold text-center">Add Funds</p>
+
+      <div>
+        <label class="text-xs text-gray-400">Amount (Coins)</label>
+        <input type="number" name="amount" min="1" required
+               class="w-full mt-1 px-3 py-2 rounded-lg bg-gray-800/70 border border-gray-700 focus:outline-none"
+               placeholder="e.g. 100">
+      </div>
+
+      <div>
+        <label class="text-xs text-gray-400">Card Number</label>
+        <input type="text" maxlength="19" required
+                oninput="
+                let v = this.value.replace(/\D/g, '').slice(0, 16);
+                this.value = v.replace(/(.{4})/g, '$1 ').trim();
+                "
+                class="w-full mt-1 px-3 py-2 rounded-lg bg-gray-800/70 border border-gray-700 focus:outline-none text-gray-100"
+                placeholder="4242 4242 4242 4242">
+        </div>
+
+      <div class="flex gap-2">
+        <div class="flex-1">
+            <label class="text-xs text-gray-400">Expiry</label>
+            <input type="text" maxlength="5" required
+                oninput="
+                    let v = this.value.replace(/\D/g, '').slice(0, 4);
+                    if(v.length >= 3) v = v.slice(0,2) + '/' + v.slice(2);
+                    this.value = v;
+                "
+                class="w-full mt-1 px-3 py-2 rounded-lg bg-gray-800/70 border border-gray-700 focus:outline-none text-gray-100"
+                placeholder="MM/YY">
+        </div>
+
+        <div class="w-24">
+            <label class="text-xs text-gray-400">CVV</label>
+            <input type="text" maxlength="4" required
+                    oninput="this.value = this.value.replace(/\D/g, '').slice(0, 4);"
+                    class="w-full mt-1 px-3 py-2 rounded-lg bg-gray-800/70 border border-gray-700 focus:outline-none text-gray-100"
+                    placeholder="123">
+        </div>
+
+      </div>
+
+      <div>
+        <label class="text-xs text-gray-400">Name on Card</label>
+        <input type="text" required
+               class="w-full mt-1 px-3 py-2 rounded-lg bg-gray-800/70 border border-gray-700 focus:outline-none"
+               placeholder="Full Name">
+      </div>
+
+      <div class="flex justify-between items-center mt-2">
+        <button type="button" id="cancelTopup"
+                class="text-gray-400 hover:text-gray-200 text-xs">Cancel</button>
+        <button type="submit"
+                class="bg-gradient-to-r from-cyan-500 to-blue-600 px-4 py-1 rounded-lg text-sm font-semibold
+                       hover:from-cyan-400 hover:to-blue-500 transition text-white">
+          Pay
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Transaction History -->
+  <div class="px-6 py-8 space-y-8 w-full">
+    <h4 class="text-2xl font-bold mb-6 flex items-center gap-2 opacity-0 animate-slideIn">
+      🧾 <span class="bg-gradient-to-r from-cyan-400 to-blue-600 bg-clip-text text-transparent">Transaction History</span>
+    </h4>
+
+    {% if transactions %}
+      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+        {% for t in transactions %}
+        <div class="group bg-gray-900/30 border border-gray-800 rounded-2xl shadow-lg overflow-hidden transition 
+                    hover:shadow-[0_0_25px_rgba(0,200,255,0.5)] hover:-translate-y-2 hover:scale-[1.02] 
+                    animate-float p-5 flex flex-col justify-between">
+          
+          <div>
+            <h6 class="font-semibold text-base text-white truncate mb-2 group-hover:text-cyan-400 transition flex items-center gap-2">
+              <i class="ri-bank-card-line text-cyan-400"></i> {{ t.type }}
+            </h6>
+            <p class="text-sm text-gray-300 mb-4">Transaction completed successfully.</p>
+            <p class="text-xs text-gray-400 mb-2 flex items-center gap-1">
+              <i class="ri-calendar-line text-gray-400"></i> {{ t.time }}
+            </p>
+          </div>
+
+          <div class="flex justify-between items-center mt-4">
+            <span class="text-sm font-semibold text-gray-400">Amount</span>
+            <span class="{% if t.amount > 0 %}text-green-400{% else %}text-red-400{% endif %} font-bold text-lg">
+              {% if t.amount > 0 %}+{% endif %}{{ t.amount }} Coins
+            </span>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="text-gray-500 text-center">No transactions yet.</p>
+    {% endif %}
+  </div>
+</div>
+
+<!-- JS for Dropdown -->
+<script>
+  const toggleBtn = document.getElementById('toggleTopup');
+  const topupForm = document.getElementById('topupForm');
+  const cancelBtn = document.getElementById('cancelTopup');
+
+  toggleBtn.addEventListener('click', () => {
+    topupForm.classList.toggle('hidden');
+  });
+
+  cancelBtn.addEventListener('click', () => {
+    topupForm.classList.add('hidden');
+  });
+</script>
+
+<!-- Animations -->
+<style>
+  @keyframes slideIn {
+    0% { transform: translateY(20px); opacity: 0; }
+    100% { transform: translateY(0); opacity: 1; }
+  }
+  .animate-slideIn { animation: slideIn 0.6s forwards; }
+ 
+</style>
+
+{% endblock %}

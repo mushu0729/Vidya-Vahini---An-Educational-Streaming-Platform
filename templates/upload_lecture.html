@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="min-h-screen flex items-center justify-center relative overflow-hidden">
+  <!-- Upload Form Container -->
+  <div class="relative z-10 w-full max-w-2xl p-10 rounded-3xl bg-gray-900/50 border border-cyan-400/50 backdrop-blur-lg shadow-lg">
+    
+    <h2 class="text-3xl font-extrabold text-white text-center mb-6">Upload Video</h2>
+
+    <!-- Drag & Drop Zone -->
+    <div id="dropZone" class="border-2 border-dashed border-cyan-400 rounded-2xl p-10 text-center bg-gray-800 cursor-pointer hover:bg-gray-700 transition mb-6">
+      <i class="fa fa-cloud-upload-alt fa-3x text-cyan-400 mb-3"></i>
+      <p class="text-white font-semibold mb-1">Drag & drop video files</p>
+      <p class="text-gray-400 text-sm">or click to browse</p>
+      <input type="file" id="fileInput" name="video" accept="video/*" class="hidden">
+    </div>
+
+    <form id="uploadForm" method="POST" enctype="multipart/form-data" class="space-y-4">
+
+      <!-- Title -->
+      <div>
+        <label class="text-gray-300 mb-2 block">Title</label>
+        <input type="text" name="title" required
+               class="w-full px-5 py-3 rounded-2xl bg-gray-800 border border-cyan-500 text-white placeholder-gray-400 focus:ring-2 focus:ring-cyan-400 focus:outline-none shadow-inner">
+      </div>
+
+      <!-- Description -->
+      <div>
+        <label class="text-gray-300 mb-2 block">Description</label>
+        <textarea name="description" rows="3" required
+                  class="w-full px-5 py-3 rounded-2xl bg-gray-800 border border-cyan-500 text-white placeholder-gray-400 focus:ring-2 focus:ring-cyan-400 focus:outline-none shadow-inner"></textarea>
+      </div>
+
+      <!-- Thumbnail -->
+      <div>
+        <label class="text-gray-300 mb-2 block">Custom Thumbnail</label>
+        <input type="file" name="thumbnail" id="thumbInput" accept="image/*"
+               class="w-full rounded-2xl bg-gray-800 border border-cyan-500 text-white px-3 py-2 focus:ring-2 focus:ring-cyan-400 focus:outline-none shadow-inner">
+        <p class="text-gray-400 text-sm mt-1">PNG/JPG only. Auto-generated if none uploaded.</p>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="w-full bg-gray-700 rounded-full overflow-hidden h-7 hidden" id="progressWrap">
+        <div id="progressBar" class="bg-cyan-400 h-7 w-0 text-white text-center font-semibold">0%</div>
+      </div>
+
+      <!-- Status Row -->
+      <div class="flex items-center mt-2 text-gray-300 hidden" id="stageRow">
+        <div id="stageSpinner" class="spinner-border spinner-border-sm me-2"></div>
+        <i id="stageCheck" class="fa fa-check-circle text-green-500 me-2 hidden"></i>
+        <span id="stageText" class="font-semibold">Preparing…</span>
+      </div>
+
+      <!-- Thumbnail Preview -->
+      <div id="thumbPreview" class="hidden">
+        <label class="text-gray-300 mb-2 block">Thumbnail Preview</label>
+        <div class="border border-cyan-500 rounded-2xl p-2 bg-gray-800">
+          <img id="thumbImg" src="" alt="Thumbnail" class="rounded w-full">
+        </div>
+      </div>
+
+      <!-- Buttons -->
+      <div class="flex gap-2 mt-4">
+        <button type="submit" id="uploadBtn" class="flex-1 py-3 rounded-2xl bg-gradient-to-r from-cyan-400 to-purple-600 text-white font-bold shadow-lg hover:scale-105 transform transition-all duration-300">
+          Upload
+        </button>
+        <button type="button" id="cancelBtn" class="flex-1 py-3 rounded-2xl bg-gray-700 text-white hidden">Cancel</button>
+      </div>
+
+    </form>
+  </div>
+</div>
+
+<script>
+(function(){
+  const dropZone = document.getElementById("dropZone");
+  const fileInput = document.getElementById("fileInput");
+  const thumbInput = document.getElementById("thumbInput");
+  const form = document.getElementById("uploadForm");
+  const btn  = document.getElementById("uploadBtn");
+  const bar  = document.getElementById("progressBar");
+  const progressWrap = document.getElementById("progressWrap");
+  const stageRow = document.getElementById("stageRow");
+  const stageText = document.getElementById("stageText");
+  const stageSpinner = document.getElementById("stageSpinner");
+  const stageCheck = document.getElementById("stageCheck");
+  const thumbPreview = document.getElementById("thumbPreview");
+  const thumbImg = document.getElementById("thumbImg");
+
+  dropZone.addEventListener("click", () => fileInput.click());
+  dropZone.addEventListener("dragover", e => { e.preventDefault(); dropZone.classList.add("bg-gray-700"); });
+  dropZone.addEventListener("dragleave", () => dropZone.classList.remove("bg-gray-700"));
+  dropZone.addEventListener("drop", e => { e.preventDefault(); fileInput.files = e.dataTransfer.files; dropZone.classList.remove("bg-gray-700"); });
+
+  thumbInput.addEventListener("change", function(){
+    if(this.files && this.files[0]){
+      const reader = new FileReader();
+      reader.onload = e => { thumbPreview.classList.remove("hidden"); thumbImg.src = e.target.result; };
+      reader.readAsDataURL(this.files[0]);
+    }
+  });
+
+  form.addEventListener("submit", function(e){
+    e.preventDefault();
+    btn.disabled = true;
+    progressWrap.classList.remove("hidden");
+    stageRow.classList.remove("hidden");
+    bar.style.width = "0%"; bar.textContent = "0%";
+    stageText.textContent = "Uploading…";
+
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", "{{ url_for('upload_lecture') }}", true);
+    xhr.upload.onprogress = function(evt){
+      if(!evt.lengthComputable) return;
+      const pct = Math.round((evt.loaded/evt.total)*25);
+      bar.style.width = pct + "%"; bar.textContent = pct + "%";
+    };
+    xhr.onload = function(){
+      try{
+        const res = JSON.parse(xhr.responseText || "{}");
+        if(xhr.status !== 200 || res.status !== "success"){ alert(res.message||"Upload failed"); btn.disabled=false; return; }
+        if(res.thumbnail){ thumbPreview.classList.remove("hidden"); thumbImg.src="/" + res.thumbnail; }
+        const videoId = res.video_id;
+        stageText.textContent = "Processing…";
+        const es = new EventSource(`/progress_stream/${videoId}`);
+        es.onmessage = function(ev){
+          try{
+            const data = JSON.parse(ev.data);
+            const mapped = Math.min(100, Math.max(25, Math.round(25 + 0.75*data.percent||0)));
+            bar.style.width = mapped + "%"; bar.textContent = mapped + "%";
+            stageText.textContent = (data.percent<100)?"Processing…":"Finalizing…";
+            if(data.done){ es.close(); stageSpinner.classList.add("hidden"); stageCheck.classList.remove("hidden"); setTimeout(()=>window.location.href="{{ url_for('profile', id=session['user_id']) }}",1000);}
+            if(data.error){ es.close(); alert("Error: "+data.error); btn.disabled=false;}
+          }catch(err){console.error("Bad SSE data:",ev.data);}
+        };
+      }catch(e){alert("Unexpected server response."); btn.disabled=false;}
+    };
+    const fd = new FormData(form);
+    if(fileInput.files[0]) fd.append("video", fileInput.files[0]);
+    if(thumbInput.files[0]) fd.append("thumbnail", thumbInput.files[0]);
+    xhr.send(fd);
+  });
+})();
+</script>
+
+{% endblock %}

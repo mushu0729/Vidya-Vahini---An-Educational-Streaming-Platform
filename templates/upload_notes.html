@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="min-h-screen flex items-center justify-center relative overflow-hidden">
+  <!-- Upload Form Container -->
+  <div class="relative z-10 w-full max-w-2xl p-10 rounded-3xl bg-gray-900/50 border border-cyan-400/50 backdrop-blur-lg shadow-lg">
+    
+    <h2 class="text-3xl font-extrabold text-white text-center mb-6">📘 Upload Notes</h2>
+
+    <!-- Drag & Drop Zone -->
+    <div id="dropZone" 
+         class="border-2 border-dashed border-cyan-400 rounded-2xl p-10 text-center bg-gray-800 cursor-pointer hover:bg-gray-700 transition mb-6">
+      <i class="fa fa-cloud-upload-alt fa-3x text-cyan-400 mb-3"></i>
+      <p class="text-white font-semibold mb-1">Drag & drop your notes</p>
+      <p class="text-gray-400 text-sm">or click to browse (PDF, DOCX, PPT, Images)</p>
+      <input type="file" id="fileInput" name="note" 
+             accept=".pdf,.doc,.docx,.ppt,.pptx,.jpg,.jpeg,.png" class="hidden">
+    </div>
+
+    <!-- Form -->
+    <form id="uploadForm" method="POST" enctype="multipart/form-data" class="space-y-4">
+      
+      <!-- Title -->
+      <div>
+        <label class="text-gray-300 mb-2 block">Title</label>
+        <input type="text" name="title" required
+               class="w-full px-5 py-3 rounded-2xl bg-gray-800 border border-cyan-500 text-white placeholder-gray-400 focus:ring-2 focus:ring-cyan-400 focus:outline-none shadow-inner">
+      </div>
+
+      <!-- Description -->
+      <div>
+        <label class="text-gray-300 mb-2 block">Description</label>
+        <textarea name="description" rows="3"
+                  class="w-full px-5 py-3 rounded-2xl bg-gray-800 border border-cyan-500 text-white placeholder-gray-400 focus:ring-2 focus:ring-cyan-400 focus:outline-none shadow-inner"></textarea>
+      </div>
+
+      <!-- 💰 Price Field -->
+      <div>
+        <label class="text-gray-300 mb-2 block">Set Price (Coins)</label>
+        <input type="number" name="price" min="20" max="30" required
+               class="w-full px-5 py-3 rounded-2xl bg-gray-800 border border-cyan-500 text-white placeholder-gray-400 focus:ring-2 focus:ring-cyan-400 focus:outline-none shadow-inner"
+               placeholder="Enter between 20–30 coins">
+        <p class="text-xs text-gray-500 mt-1">Allowed range: 20–30 coins</p>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="w-full bg-gray-700 rounded-full overflow-hidden h-7 hidden" id="progressWrap">
+        <div id="progressBar" class="bg-cyan-400 h-7 w-0 text-white text-center font-semibold">0%</div>
+      </div>
+
+      <!-- Buttons -->
+      <div class="flex gap-2 mt-4">
+        <button type="submit" id="uploadBtn" 
+                class="flex-1 py-3 rounded-2xl bg-gradient-to-r from-cyan-400 to-purple-600 text-white font-bold shadow-lg hover:scale-105 transform transition-all duration-300">
+          Upload
+        </button>
+        <button type="button" id="cancelBtn" class="flex-1 py-3 rounded-2xl bg-gray-700 text-white hidden">Cancel</button>
+      </div>
+    </form>
+
+    <!-- Uploaded Preview -->
+    <div id="filePreview" class="hidden mt-6 text-center">
+      <p class="text-gray-300 font-semibold mb-2">Uploaded File:</p>
+      <div class="border border-cyan-500 rounded-2xl p-3 bg-gray-800 text-cyan-300" id="fileNameDisplay"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const dropZone = document.getElementById("dropZone");
+  const fileInput = document.getElementById("fileInput");
+  const form = document.getElementById("uploadForm");
+  const bar  = document.getElementById("progressBar");
+  const wrap = document.getElementById("progressWrap");
+  const preview = document.getElementById("filePreview");
+  const fileNameDisplay = document.getElementById("fileNameDisplay");
+
+  dropZone.addEventListener("click", ()=> fileInput.click());
+  dropZone.addEventListener("dragover", e => { e.preventDefault(); dropZone.classList.add("bg-gray-700"); });
+  dropZone.addEventListener("dragleave", ()=> dropZone.classList.remove("bg-gray-700"));
+  dropZone.addEventListener("drop", e => { e.preventDefault(); fileInput.files = e.dataTransfer.files; dropZone.classList.remove("bg-gray-700"); });
+
+  form.addEventListener("submit", e => {
+    e.preventDefault();
+    const file = fileInput.files[0];
+    if(!file){ alert("Please select a file"); return; }
+
+    const price = form.querySelector('[name="price"]').value;
+    if(price < 20 || price > 30){
+      alert("Price must be between 20 and 30 coins.");
+      return;
+    }
+
+    const fd = new FormData(form);
+    fd.append("note", file);
+    wrap.classList.remove("hidden");
+
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", "{{ url_for('upload_notes') }}", true);
+
+    xhr.upload.onprogress = evt => {
+      if(evt.lengthComputable){
+        const pct = Math.round((evt.loaded / evt.total) * 100);
+        bar.style.width = pct + "%";
+        bar.textContent = pct + "%";
+      }
+    };
+
+    xhr.onload = () => {
+      try {
+        const res = JSON.parse(xhr.responseText || "{}");
+        if(res.status === "success"){
+          bar.style.width = "100%";
+          bar.textContent = "Completed";
+          preview.classList.remove("hidden");
+          fileNameDisplay.textContent = res.filename;
+          setTimeout(()=> window.location.href = "{{ url_for('profile') }}", 1000);
+        } else {
+          alert(res.message || "Upload failed");
+        }
+      } catch(err){
+        alert("Unexpected server response.");
+      }
+    };
+    xhr.send(fd);
+  });
+})();
+</script>
+
+{% endblock %}
